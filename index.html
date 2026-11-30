@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>파크골프협회 앱 설치</title>
+<meta name="theme-color" content="#006b54">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="파크골프협회">
+<style>
+  :root { --g: #006b54; --g2: #e8f4f0; --ink: #1d2b27; --mut: #55645f; --y: #ffd84d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink); font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  body { padding: 24px 18px 40px; max-width: 520px; margin: 0 auto; font-size: 20px; line-height: 1.55; word-break: keep-all; }
+  .logo { display: block; width: 132px; height: 132px; margin: 4px auto 10px; }
+  h1 { font-size: 25px; text-align: center; margin: 0 0 4px; }
+  .sub { text-align: center; color: var(--mut); font-size: 18px; margin: 0 0 22px; }
+  .big { display: block; width: 100%; border: 0; border-radius: 18px; padding: 22px 16px; font-size: 25px; font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; font-family: inherit; }
+  .big small { display: block; font-size: 16px; font-weight: 500; margin-top: 4px; }
+  .inst { background: var(--g); color: #fff; box-shadow: 0 6px 0 #004a3a; }
+  .inst:active { transform: translateY(4px); box-shadow: 0 2px 0 #004a3a; }
+  .yel { background: var(--y); color: #3a2c00; box-shadow: 0 6px 0 #c9a500; }
+  .box { background: var(--g2); border-radius: 16px; padding: 16px 18px; margin-top: 18px; }
+  .ok { background: #e6f7e6; border: 3px solid #2e9b47; text-align: center; font-weight: 700; }
+  ol { margin: 6px 0 0; padding-left: 26px; }
+  li { margin: 8px 0; }
+  .key { display: inline-block; border: 2px solid var(--ink); border-radius: 8px; padding: 0 8px; background: #fff; }
+  .open { display: block; text-align: center; margin-top: 26px; color: var(--mut); font-size: 17px; }
+  .open a { color: var(--g); font-weight: 700; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <img class="logo" src="icon-192.png" alt="협회 로고">
+  <h1>영암군장애인파크골프협회</h1>
+  <p class="sub">휴대폰 바탕화면에 협회 앱을 깔아 드립니다</p>
+
+  <div id="wait" class="box" style="text-align:center">잠시만 기다리십시오…</div>
+
+  <!-- 안드로이드: 버튼 한 번으로 설치 -->
+  <div id="one" hidden>
+    <button class="big inst" type="button" id="instBtn">📲 바탕화면에 설치하기<small>누른 뒤 나오는 창에서 [설치]를 누르십시오</small></button>
+  </div>
+
+  <!-- 설치 끝 -->
+  <div id="done" class="box ok" hidden>✅ 설치되었습니다.<br>바탕화면에 생긴 <b>협회 아이콘</b>을 눌러 여십시오.</div>
+
+  <!-- 버튼 설치가 안 되는 휴대폰: 순서 안내 -->
+  <div id="manual" class="box" hidden></div>
+
+  <p class="open">설치 없이 지금 보시려면 → <a id="openLink" href="#">협회 앱 열기</a></p>
+
+<script>
+  var APP = 'https://script.google.com/macros/s/AKfycbyJ9SHtaMUXzaq8krVBWRerFSsETN5WsOQbOQKpjIjR6gOjbrCulLa_XaLA12GiAsClow/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  $('openLink').href = APP;
+
+  /* 바탕화면 아이콘으로 열었으면 바로 협회 앱으로 갑니다 */
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /[?&]app=1/.test(location.search);
+  if (standalone) { location.replace(APP); }
+
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && 'ontouchend' in document);
+  var and = /Android/i.test(ua), sam = /SamsungBrowser/i.test(ua), crios = /CriOS/i.test(ua);
+  var kakao = /KAKAOTALK/i.test(ua), naver = /NAVER/i.test(ua) && /inapp/i.test(ua), band = /BAND\//i.test(ua);
+  var prompt = null, shown = false;
+
+  function show(id) { ['wait', 'one', 'done', 'manual'].forEach(function (k) { $(k).hidden = k !== id; }); shown = true; }
+
+  function manual() {
+    var h;
+    if (kakao || naver || band) {
+      h = '<p>지금은 <b>' + (kakao ? '카카오톡' : naver ? '네이버' : '밴드') + ' 안의 화면</b>이라 설치할 수 없습니다.</p>' +
+        (kakao ? '<a class="big yel" href="kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('?')[0]) + '">🌐 인터넷 앱으로 열기<small>열린 화면에서 [바탕화면에 설치하기]를 누르십시오</small></a>'
+               : '<ol><li>' + (ios ? '아래쪽' : '오른쪽 위') + ' <b class="key">⋮</b> 또는 <b class="key">···</b> 를 누릅니다</li><li><b>다른 브라우저로 열기</b>를 누릅니다</li></ol>');
+    } else if (ios) {
+      h = '<b>아이폰은 이렇게 하십시오</b><ol><li>' + (crios ? '오른쪽 위' : '화면 아래 가운데') + ' <b class="key">⬆︎ 공유</b> 버튼(네모에 화살표)을 누릅니다</li><li>목록을 위로 밀어 <b>홈 화면에 추가</b>를 누릅니다</li><li>오른쪽 위 <b>추가</b>를 누르면 끝입니다</li></ol>';
+    } else if (and && sam) {
+      h = '<b>이렇게 하십시오</b><ol><li>화면 아래 오른쪽 <b class="key">≡</b> 를 누릅니다</li><li><b>현재 페이지 추가</b>를 누릅니다</li><li><b>홈 화면</b>을 고르고 <b>추가</b>를 누르면 끝입니다</li></ol>';
+    } else if (and) {
+      h = '<b>이렇게 하십시오</b><ol><li>화면 오른쪽 위 <b class="key">⋮</b> (점 세 개)를 누릅니다</li><li><b>설치 및 바로가기 만들기</b>를 누릅니다<br><small>(휴대폰에 따라 <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>로 나옵니다)</small></li><li>나오는 창에서 <b>설치</b> 또는 <b>추가</b>를 누르면 끝입니다</li></ol>';
+    } else {
+      h = '<b>컴퓨터에서는</b> 주소창 오른쪽의 <b class="key">설치</b> 아이콘을 누르십시오.<br>휴대폰에서 이 주소를 열면 더 쉽게 설치할 수 있습니다.';
+    }
+    $('manual').innerHTML = h + '<p style="margin:12px 0 0;font-size:16px;color:#55645f">이미 설치하셨으면 바탕화면의 협회 아이콘을 누르십시오.</p>';
+    show('manual');
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt = e; show('one'); });
+  window.addEventListener('appinstalled', function () { show('done'); });
+
+  $('instBtn').addEventListener('click', function () {
+    if (!prompt) { manual(); return; }
+    prompt.prompt();
+    prompt.userChoice.then(function (c) { prompt = null; if (c && c.outcome === 'accepted') show('done'); else manual(); });
+  });
+
+  /* 버튼 설치 창이 오지 않는 휴대폰(아이폰·카톡 안·이미 설치함)은 순서 안내 */
+  if (!standalone) setTimeout(function () { if (!shown) manual(); }, (ios || kakao || naver || band) ? 300 : 3500);
+</script>
+</body>
+</html>
