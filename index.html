@@ -70,6 +70,14 @@
   var kakao = /KAKAOTALK/i.test(ua), naver = /NAVER/i.test(ua) && /inapp/i.test(ua), band = /BAND\//i.test(ua);
   var prompt = null, shown = false;
 
+  /* 2026-12-21: 카카오톡·네이버·밴드 안에서 열리면 저절로 인터넷 앱(크롬·사파리)으로 넘깁니다 — 넘어간 화면에서 [바탕화면에 설치하기] */
+  var base = location.href.split('?')[0].split('#')[0];
+  if (!standalone && kakao) {
+    setTimeout(function () { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(base); }, 200);
+  } else if (!standalone && and && (naver || band)) {
+    setTimeout(function () { location.href = 'intent://' + base.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; }, 200);
+  }
+
   function show(id) { ['wait', 'one', 'done', 'manual'].forEach(function (k) { $(k).hidden = k !== id; }); shown = true; }
 
   function manual() {
@@ -105,3 +113,4 @@
 </script>
 </body>
 </html>
+
